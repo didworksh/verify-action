@@ -1,5 +1,5 @@
 name: "DidWork — verify outcomes"
-description: "Verify that the outcomes a pull request claims are actually true, and block the merge when they are not."
+description: "Verify claimed outcomes and report evidence for diagnosis and recovery; optionally require the check through branch protection."
 author: "DidWork"
 branding:
   icon: "check-circle"
@@ -31,7 +31,7 @@ inputs:
   version:
     description: "Version of the didwork CLI to run"
     required: false
-    default: "0.3.0"
+    default: "0.3.2"
   github-token:
     description: "Token used to write the pull request comment. Defaults to the workflow's own token."
     required: false

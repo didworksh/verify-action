@@ -4,8 +4,7 @@ Your CI said the deploy worked. Did it?
 
 This action runs the claims in your repo's `.didwork.yml` against the systems
 that can prove them — Stripe, GitHub, your own health endpoint — and fails the
-job when a required outcome is not true. Because it fails the job, you can make
-it a required status check and stop merges that rest on a self-report.
+job when a required outcome remains unverified. The report gives agents evidence to diagnose, repair, and verify again. You can make this an explicit required status check through branch protection; authorized recovery work continues.
 
 ```yaml
 name: Verify outcomes
@@ -58,13 +57,11 @@ A required claim passes the gate only when its verdict is `verified`.
 | Verdict | Meaning | Required claim |
 | --- | --- | --- |
 | `verified` | the outcome is true | passes |
-| `failed` | the outcome is not true | **blocks** |
-| `unknown` | could not be established | **blocks** |
-| `error` | the check could not be run | **blocks** |
+| `failed` | the outcome is not true | **check fails** |
+| `unknown` | could not be established | **check fails** |
+| `error` | the check could not be run | **check fails** |
 
-`unknown` blocking is deliberate. A check that could not reach its evidence has
-not shown anything to be true, and a green merge button backed by nothing is the
-exact failure this is here to prevent.
+An unknown required claim keeps this check from passing because evidence is missing. Investigate the gap and rerun verification when the cause changes. Branch protection decides whether this check gates merging; a verdict does not revoke permission to repair or redeploy.
 
 ## Permissions
 
@@ -95,8 +92,10 @@ to 0.3.0 by default.
 The protected workflow must supply the trusted SHA; do not take it from PR code.
 Fetch that Git object before running the action. Use per-PR/environment workflow
 concurrency with `cancel-in-progress: true` and pin the Action to a reviewed
-commit. Required unknown or failed checks block the job. `comment: true` shares
+commit. Required unknown or failed checks make the job fail. `comment: true` shares
 a redacted public summary, so review the contract's optional public descriptions.
 
 See [the contract guide](https://didwork.sh/docs#contracts)
 and [deployment example](https://github.com/didworksh/verify-action/blob/main/examples/deployment.didwork.yml).
+
+A required check remaining incomplete does not revoke authorization to repair or redeploy. Continue authorized recovery work and rerun verification. Repository branch protection determines whether a check gates merging; DidWork does not lock sessions or grant permissions.
